@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Intelli-Credit</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            color: #222;
+        }
+        .header {
+            background: #1a237e;
+            color: #fff;
+            padding: 32px 0 16px 0;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+        .header p {
+            margin: 8px 0 0 0;
+            font-size: 1.2em;
+        }
+        .container {
+            max-width: 900px;
+            margin: 32px auto;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(30,40,90,0.08);
+            padding: 32px;
+        }
+        .section {
+            margin-bottom: 32px;
+        }
+        .upload-panel {
+            border: 2px dashed #1a237e;
+            border-radius: 8px;
+            padding: 24px;
+            text-align: center;
+            background: #e3e6f3;
+            cursor: pointer;
+        }
+        .upload-panel.dragover {
+            background: #c5cae9;
+        }
+        .file-list {
+            margin-top: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .file-item {
+            background: #fff;
+            border: 1px solid #bdbdbd;
+            border-radius: 6px;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .file-icon {
+            font-size: 1.2em;
+        }
+        .upload-btn {
+            margin-top: 16px;
+            background: #1a237e;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 12px 32px;
+            font-size: 1.1em;
+            cursor: pointer;
+        }
+        .upload-btn:disabled {
+            background: #bdbdbd;
+            cursor: not-allowed;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e3e6f3;
+            border-radius: 4px;
+            margin-top: 8px;
+        }
+        .progress {
+            height: 8px;
+            background: #1a237e;
+            border-radius: 4px;
+        }
+        .form-group {
+            margin-bottom: 18px;
+        }
+        .form-group label {
+            font-weight: 500;
+            display: block;
+            margin-bottom: 6px;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #bdbdbd;
+            border-radius: 6px;
+            font-size: 1em;
+        }
+        .form-group textarea {
+            min-height: 80px;
+        }
+        .run-btn {
+            background: #388e3c;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 16px 32px;
+            font-size: 1.2em;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+        .run-btn:disabled {
+            background: #bdbdbd;
+            cursor: not-allowed;
+        }
+        .spinner {
+            display: none;
+            margin: 24px auto;
+            border: 6px solid #e3e6f3;
+            border-top: 6px solid #1a237e;
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .dashboard {
+            display: none;
+            margin-top: 32px;
+        }
+        .card {
+            background: #f4f7fb;
+            border-radius: 8px;
+            box-shadow: 0 1px 6px rgba(30,40,90,0.08);
+            padding: 18px 24px;
+            margin-bottom: 18px;
+        }
+        .decision-card {
+            font-size: 2em;
+            font-weight: bold;
+            text-align: center;
+        }
+        .decision-approve {
+            color: #388e3c;
+        }
+        .decision-reject {
+            color: #d32f2f;
+        }
+        .decision-conditional {
+            color: #f57c00;
+        }
+        .score-card {
+            font-size: 1.3em;
+            text-align: center;
+        }
+        .progress-bar-score {
+            width: 100%;
+            height: 16px;
+            background: #e3e6f3;
+            border-radius: 8px;
+            margin-top: 8px;
+        }
+        .progress-score {
+            height: 16px;
+            background: #388e3c;
+            border-radius: 8px;
+        }
+        .mini-cards {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .mini-card {
+            flex: 1;
+            background: #fff;
+            border-radius: 6px;
+            box-shadow: 0 1px 4px rgba(30,40,90,0.08);
+            padding: 12px;
+            text-align: center;
+            font-size: 1em;
+        }
+        .loan-card, .rate-card {
+            font-size: 1.1em;
+            text-align: center;
+        }
+        .alert {
+            background: #ffebee;
+            color: #d32f2f;
+            border-radius: 6px;
+            padding: 10px 16px;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .research-section {
+            margin-top: 12px;
+        }
+        .research-card {
+            background: #e3f2fd;
+            color: #1976d2;
+            border-radius: 6px;
+            padding: 10px 16px;
+            margin-bottom: 8px;
+        }
+        .explanation-section {
+            background: #fffde7;
+            color: #fbc02d;
+            border-radius: 6px;
+            padding: 10px 16px;
+            margin-bottom: 8px;
+        }
+        .download-btn {
+            background: #1a237e;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 14px 32px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin-top: 18px;
+        }
+        .error {
+            color: #d32f2f;
+            margin-top: 12px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Intelli-Credit</h1>
+        <p>AI-Powered Corporate Credit Appraisal Engine</p>
+    </div>
+    <div class="container">
+        <div class="section">
+            <div class="upload-panel" id="uploadPanel">
+                <span>Drag and drop files here (PDF, Excel)</span>
+                <div class="file-list" id="fileList"></div>
+                <button class="upload-btn" id="uploadBtn" disabled>Upload</button>
+                <div class="progress-bar" id="uploadProgressBar"><div class="progress" id="uploadProgress"></div></div>
+            </div>
+        </div>
+        <div class="section">
+            <form id="detailsForm">
+                <div class="form-group">
+                    <label for="companyName">Company Name</label>
+                    <input type="text" id="companyName" required>
+                </div>
+                <div class="form-group">
+                    <label for="promoterName">Promoter Name</label>
+                    <input type="text" id="promoterName" required>
+                </div>
+                <div class="form-group">
+                    <label for="sector">Sector/Industry</label>
+                    <input type="text" id="sector" required>
+                </div>
+                <div class="form-group">
+                    <label for="loanAmount">Loan Amount Requested (₹)</label>
+                    <input type="number" id="loanAmount" required>
+                </div>
+                <div class="form-group">
+                    <label for="officerNotes">Credit Officer Notes (Site Visit / Management Interview)</label>
+                    <textarea id="officerNotes" placeholder="E.g.: Factory visited on 12-Nov-2024. Capacity utilization around 40%. Only 4 out of 12 machines operational..."></textarea>
+                </div>
+                <button type="submit" class="run-btn" id="runBtn">RUN ANALYSIS</button>
+            </form>
+        </div>
+        <div class="spinner" id="spinner"></div>
+        <div class="dashboard" id="dashboard">
+            <div class="card decision-card" id="decisionCard"></div>
+            <div class="card score-card" id="scoreCard">
+                <div id="scoreValue"></div>
+                <div class="progress-bar-score"><div class="progress-score" id="scoreProgress"></div></div>
+            </div>
+            <div class="mini-cards" id="miniCards"></div>
+            <div class="card loan-card" id="loanCard"></div>
+            <div class="card rate-card" id="rateCard"></div>
+            <div id="fraudSignals"></div>
+            <div class="research-section" id="researchSection"></div>
+            <div class="explanation-section" id="explanationSection"></div>
+            <button class="download-btn" id="downloadBtn" style="display:none;">Download CAM Report (Word)</button>
+        </div>
+        <div class="error" id="errorMsg"></div>
+    </div>
+    <script>
+        // Upload logic
+        let filesToUpload = [];
+        const uploadPanel = document.getElementById('uploadPanel');
+        const fileList = document.getElementById('fileList');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const uploadProgress = document.getElementById('uploadProgress');
+        const uploadProgressBar = document.getElementById('uploadProgressBar');
+        uploadPanel.addEventListener('dragover', e => {
+            e.preventDefault();
+            uploadPanel.classList.add('dragover');
+        });
+        uploadPanel.addEventListener('dragleave', e => {
+            e.preventDefault();
+            uploadPanel.classList.remove('dragover');
+        });
+        uploadPanel.addEventListener('drop', e => {
+            e.preventDefault();
+            uploadPanel.classList.remove('dragover');
+            filesToUpload = Array.from(e.dataTransfer.files);
+            renderFileList();
+        });
+        uploadPanel.addEventListener('click', () => {
+            // Only open file picker if no files are present
+            if (filesToUpload.length === 0) {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.multiple = true;
+                input.accept = '.pdf,.xlsx,.csv';
+                input.onchange = e => {
+                    filesToUpload = Array.from(e.target.files);
+                    renderFileList();
+                };
+                input.click();
+            }
+        });
+        function renderFileList() {
+            fileList.innerHTML = '';
+            filesToUpload.forEach((file, idx) => {
+                const item = document.createElement('div');
+                item.className = 'file-item';
+                const icon = document.createElement('span');
+                icon.className = 'file-icon';
+                icon.textContent = file.name.endsWith('.pdf') ? '📄' : '📊';
+                item.appendChild(icon);
+                item.appendChild(document.createTextNode(file.name));
+                // Remove button
+                const removeBtn = document.createElement('button');
+                removeBtn.textContent = '✖';
+                removeBtn.style.marginLeft = '8px';
+                removeBtn.style.background = '#d32f2f';
+                removeBtn.style.color = '#fff';
+                removeBtn.style.border = 'none';
+                removeBtn.style.borderRadius = '50%';
+                removeBtn.style.width = '24px';
+                removeBtn.style.height = '24px';
+                removeBtn.style.cursor = 'pointer';
+                removeBtn.title = 'Remove file';
+                removeBtn.onclick = () => {
+                    filesToUpload.splice(idx, 1);
+                    renderFileList();
+                };
+                item.appendChild(removeBtn);
+                fileList.appendChild(item);
+            });
+            uploadBtn.disabled = filesToUpload.length === 0;
+        }
+        uploadBtn.addEventListener('click', async () => {
+            uploadBtn.disabled = true;
+            uploadProgress.style.width = '0%';
+            uploadProgressBar.style.display = 'block';
+            const formData = new FormData();
+            filesToUpload.forEach(file => formData.append('files', file));
+            try {
+                const res = await fetch('http://localhost:8000/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                let msg = '';
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.files && data.files.length > 0) {
+                        uploadProgress.style.width = '100%';
+                        setTimeout(() => {
+                            uploadProgressBar.style.display = 'none';
+                        }, 1000);
+                        msg = `Files uploaded successfully: ${data.files.join(', ')}`;
+                    } else {
+                        msg = 'Upload succeeded but no files saved.';
+                    }
+                } else {
+                    const errData = await res.json();
+                    msg = 'Upload failed: ' + (errData.error || 'Unknown error');
+                    uploadProgressBar.style.display = 'none';
+                }
+                document.getElementById('errorMsg').textContent = msg;
+            } catch (err) {
+                document.getElementById('errorMsg').textContent = 'Upload failed: ' + err.message;
+                uploadProgressBar.style.display = 'none';
+            }
+        });
+        // Form logic
+        const detailsForm = document.getElementById('detailsForm');
+        const runBtn = document.getElementById('runBtn');
+        const spinner = document.getElementById('spinner');
+        const dashboard = document.getElementById('dashboard');
+        const errorMsg = document.getElementById('errorMsg');
+        detailsForm.addEventListener('submit', async e => {
+            e.preventDefault();
+            runBtn.disabled = true;
+            spinner.style.display = 'block';
+            dashboard.style.display = 'none';
+            errorMsg.textContent = '';
+            const payload = {
+                company_name: document.getElementById('companyName').value,
+                promoter_name: document.getElementById('promoterName').value,
+                sector: document.getElementById('sector').value,
+                loan_amount: document.getElementById('loanAmount').value,
+                officer_notes: document.getElementById('officerNotes').value
+            };
+            try {
+                const res = await fetch('http://localhost:8000/analyze', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error('Analysis failed');
+                const data = await res.json();
+                spinner.style.display = 'none';
+                renderDashboard(data);
+            } catch (err) {
+                spinner.style.display = 'none';
+                errorMsg.textContent = 'Analysis failed: ' + err.message;
+                runBtn.disabled = false;
+            }
+        });
+        function renderDashboard(data) {
+            dashboard.style.display = 'block';
+            // Decision
+            const decisionCard = document.getElementById('decisionCard');
+            let decisionClass = '';
+            if (data.decision === 'APPROVE') decisionClass = 'decision-approve';
+            else if (data.decision === 'REJECT') decisionClass = 'decision-reject';
+            else decisionClass = 'decision-conditional';
+            decisionCard.className = 'card decision-card ' + decisionClass;
+            decisionCard.textContent = data.decision;
+            // Score
+            document.getElementById('scoreValue').textContent = `${data.score}/100`;
+            document.getElementById('scoreProgress').style.width = `${data.score}%`;
+            // Five Cs
+            const miniCards = document.getElementById('miniCards');
+            miniCards.innerHTML = '';
+            for (const [cs, val] of Object.entries(data.five_cs)) {
+                const card = document.createElement('div');
+                card.className = 'mini-card';
+                card.textContent = `${cs.charAt(0).toUpperCase() + cs.slice(1)}: ${val}`;
+                miniCards.appendChild(card);
+            }
+            // Loan Amount
+            document.getElementById('loanCard').textContent = `Recommended Loan Amount: ₹${data.recommended_amount}`;
+            // Interest Rate
+            document.getElementById('rateCard').textContent = `Recommended Interest Rate: ${data.interest_rate}%`;
+            // Fraud Signals
+            const fraudSignals = document.getElementById('fraudSignals');
+            fraudSignals.innerHTML = '';
+            (data.fraud_signals || []).forEach(signal => {
+                const alert = document.createElement('div');
+                alert.className = 'alert';
+                alert.textContent = signal;
+                fraudSignals.appendChild(alert);
+            });
+            // Research Findings
+            const researchSection = document.getElementById('researchSection');
+            researchSection.innerHTML = '';
+            if (data.research_findings) {
+                for (const [key, val] of Object.entries(data.research_findings)) {
+                    if (Array.isArray(val)) {
+                        val.forEach(item => {
+                            const card = document.createElement('div');
+                            card.className = 'research-card';
+                            card.textContent = `${key}: ${item}`;
+                            researchSection.appendChild(card);
+                        });
+                    } else {
+                        const card = document.createElement('div');
+                        card.className = 'research-card';
+                        card.textContent = `${key}: ${val}`;
+                        researchSection.appendChild(card);
+                    }
+                }
+            }
+            // Explanation
+            document.getElementById('explanationSection').textContent = data.explanation;
+            // Download
+            const downloadBtn = document.getElementById('downloadBtn');
+            if (data.cam_report_path) {
+                downloadBtn.style.display = 'inline-block';
+                downloadBtn.onclick = () => {
+                    window.open('http://localhost:8000/download/' + data.cam_report_path.split('/').pop(), '_blank');
+                };
+            } else {
+                downloadBtn.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
